@@ -130,6 +130,7 @@ public:
 	ResourceManifest();
 	~ResourceManifest();
 
+	std::string mFunctionPrefix;
 	void AddGroup(std::string theName);
 	std::shared_ptr<ResourceImage> AddImage(std::string theGroup, std::string theName);
 	std::shared_ptr<ResourceSound> AddSound(std::string theGroup, std::string theName);

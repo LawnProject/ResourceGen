@@ -398,6 +398,8 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
     mShadow = nullptr;
     mUnderline = nullptr;
     mStepperSize = nullptr;
+    mFunctionPrefix = nullptr;
+    mPathField = nullptr;
     mRightPanel->SetSizer(nullptr);
 
     switch (aResourceData->mType)
@@ -822,6 +824,34 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
             break;
         }
         case ResourceType::TYPE_ROOT:
+        {
+            wxBoxSizer* sizer = new wxBoxSizer(wxVERTICAL);
+
+            wxScrolledWindow* settingsPanel = new wxScrolledWindow(
+                mRightPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
+
+            settingsPanel->SetScrollRate(0, 10);
+
+            wxBoxSizer* settingsSizer = new wxBoxSizer(wxVERTICAL);
+
+            mFunctionPrefix = new wxTextCtrl(settingsPanel, ID_MANIFEST_FUNCTION_PREFIX);
+            mFunctionPrefix->SetValue(mResourceManifest.mFunctionPrefix);
+            Bind(wxEVT_TEXT, &ResourceFrame::SetFunctionPrefix, this, ID_MANIFEST_FUNCTION_PREFIX);
+
+            settingsSizer->Add(new wxStaticText(settingsPanel, wxID_ANY, "Manifest Settings"), 0);
+            wxBoxSizer* funcThing = new wxBoxSizer(wxHORIZONTAL);
+            funcThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "Function Prefix:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
+            funcThing->Add(mFunctionPrefix, 1);
+            settingsSizer->Add(funcThing, 0, wxEXPAND | wxALL, 5);
+
+            settingsPanel->SetSizer(settingsSizer);
+            settingsPanel->FitInside();
+
+            sizer->Add(settingsPanel, 2, wxEXPAND | wxALL, 5);
+
+            mRightPanel->SetSizer(sizer);
+            mRightPanel->Layout();
+        }
         default:
             break;
     }
@@ -1101,6 +1131,11 @@ void ResourceFrame::MoveDownItem(wxCommandEvent& event)
     }
     mResourceTree->SetScrollPos(wxVERTICAL, scrollFactor, false);
     mResourceTree->Thaw();
+}
+
+void ResourceFrame::SetFunctionPrefix(wxCommandEvent& event)
+{
+    mResourceManifest.mFunctionPrefix = mFunctionPrefix->GetValue();
 }
 
 void ResourceFrame::SetResourcePath(wxCommandEvent& event)

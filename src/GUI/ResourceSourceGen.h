@@ -8,9 +8,6 @@ class ResourceSourceGen
 public:
 	ResourceSourceGen() {}
 	~ResourceSourceGen() {}
-	
-	//todo: function prefix
-#define FUNCTION_PREFIX_TODO "" //TODO: REPLACE
 
 	static std::string GenerateSourceFile(const ResourceManifest& theManifest, const std::string& theFilename)
 	{
@@ -23,14 +20,14 @@ public:
 		aSrcOutput += "static bool gNeedRecalcVariableToIdMap = false;\n\n";
 
 		// ExtractResourcesByName
-		aSrcOutput += fmt::format("bool Sexy::{}ExtractResourcesByName(ResourceManager * theManager, const char* theName)\n{{\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("bool Sexy::{}ExtractResourcesByName(ResourceManager * theManager, const char* theName)\n{{\n", theManifest.mFunctionPrefix);
 		bool aCanGenerateElse = false;
 		for (auto group : theManifest.mGroupMap)
 		{
 			if (aCanGenerateElse)
-				aSrcOutput += fmt::format("\telse if (strcmp(theName,\"{}\")==0) return {}Extract{}Resources(theManager);\n", group.first.c_str(), FUNCTION_PREFIX_TODO, group.first.c_str());
+				aSrcOutput += fmt::format("\telse if (strcmp(theName,\"{}\")==0) return {}Extract{}Resources(theManager);\n", group.first.c_str(), theManifest.mFunctionPrefix.c_str(), group.first.c_str());
 			else
-				aSrcOutput += fmt::format("\tif (strcmp(theName,\"{}\")==0) return {}Extract{}Resources(theManager);\n", group.first.c_str(), FUNCTION_PREFIX_TODO, group.first.c_str());
+				aSrcOutput += fmt::format("\tif (strcmp(theName,\"{}\")==0) return {}Extract{}Resources(theManager);\n", group.first.c_str(), theManifest.mFunctionPrefix.c_str(), group.first.c_str());
 			aCanGenerateElse = true;
 		}
 			
@@ -38,17 +35,17 @@ public:
 
 		// GetIdByStringId
 
-		aSrcOutput += fmt::format("Sexy::{}ResourceId Sexy::{}GetIdByStringId(const char *theStringId)\n{{\n", FUNCTION_PREFIX_TODO, FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("Sexy::{}ResourceId Sexy::{}GetIdByStringId(const char *theStringId)\n{{\n", theManifest.mFunctionPrefix.c_str(), theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "\ttypedef std::map<std::string,int> MyMap;\n";
 		aSrcOutput += "\tstatic MyMap aMap;\n";
 		aSrcOutput += "\tif(aMap.empty())\n\t{\n";
-		aSrcOutput += fmt::format("\t\tfor(int i=0; i<{}RESOURCE_ID_MAX; i++)\n", FUNCTION_PREFIX_TODO);
-		aSrcOutput += fmt::format("\t\t\taMap[{}GetStringIdById(i)] = i;\n\t}}\n\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("\t\tfor(int i=0; i<{}RESOURCE_ID_MAX; i++)\n", theManifest.mFunctionPrefix.c_str());
+		aSrcOutput += fmt::format("\t\t\taMap[{}GetStringIdById(i)] = i;\n\t}}\n\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "\tMyMap::iterator anItr = aMap.find(theStringId);\n";
 		aSrcOutput += "\tif (anItr == aMap.end())\n";
-		aSrcOutput += fmt::format("\t\treturn {}RESOURCE_ID_MAX;\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("\t\treturn {}RESOURCE_ID_MAX;\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "\telse\n";
-		aSrcOutput += fmt::format("\t\treturn ({}ResourceId) anItr->second;\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("\t\treturn ({}ResourceId) anItr->second;\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "}\n\n";
 
 		for (auto group : theManifest.mGroupMap)
@@ -83,7 +80,7 @@ public:
 			}
 			aSrcOutput += "\n";
 
-			aSrcOutput += fmt::format("bool Sexy::{}Extract{}Resources(ResourceManager *theManager)\n", FUNCTION_PREFIX_TODO, group.first.c_str());
+			aSrcOutput += fmt::format("bool Sexy::{}Extract{}Resources(ResourceManager *theManager)\n", theManifest.mFunctionPrefix.c_str(), group.first.c_str());
 			aSrcOutput += "{\n";
 			aSrcOutput += "\tgNeedRecalcVariableToIdMap = true;\n\n";
 			aSrcOutput += "\tResourceManager &aMgr = *theManager;\n";
@@ -145,98 +142,98 @@ public:
 
 		// LoadImageById
 
-		aSrcOutput += fmt::format("Image* Sexy::{}LoadImageById(ResourceManager *theManager, int theId)\n{{\n", FUNCTION_PREFIX_TODO);
-		aSrcOutput += fmt::format("\treturn (*((Image**)gResources[theId]) = theManager->LoadImage({}GetStringIdById(theId)));\n}}\n\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("Image* Sexy::{}LoadImageById(ResourceManager *theManager, int theId)\n{{\n", theManifest.mFunctionPrefix.c_str());
+		aSrcOutput += fmt::format("\treturn (*((Image**)gResources[theId]) = theManager->LoadImage({}GetStringIdById(theId)));\n}}\n\n", theManifest.mFunctionPrefix.c_str());
 
 		// ReplaceImageById
 
-		aSrcOutput += fmt::format("void Sexy::{}ReplaceImageById(ResourceManager *theManager, int theId, Image *theImage)\n{{\n", FUNCTION_PREFIX_TODO);
-		aSrcOutput += fmt::format("\ttheManager->ReplaceImage({}GetStringIdById(theId),theImage);\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("void Sexy::{}ReplaceImageById(ResourceManager *theManager, int theId, Image *theImage)\n{{\n", theManifest.mFunctionPrefix.c_str());
+		aSrcOutput += fmt::format("\ttheManager->ReplaceImage({}GetStringIdById(theId),theImage);\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "\t * (Image**)gResources[theId] = theImage; \n}\n\n";
 
 		// GetImageById
 
-		aSrcOutput += fmt::format("Image* Sexy::{}GetImageById(int theId)\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("Image* Sexy::{}GetImageById(int theId)\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "{\n";
 		aSrcOutput += "\treturn *(Image**)gResources[theId];\n";
 		aSrcOutput += "}\n\n";
 
 		// GetFontById
 
-		aSrcOutput += fmt::format("Font* Sexy::{}GetFontById(int theId)\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("Font* Sexy::{}GetFontById(int theId)\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "{\n";
 		aSrcOutput += "\treturn *(Font**)gResources[theId];\n";
 		aSrcOutput += "}\n\n";
 
 		// GetSoundById
 
-		aSrcOutput += fmt::format("int Sexy::{}GetSoundById(int theId)\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("int Sexy::{}GetSoundById(int theId)\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "{\n";
 		aSrcOutput += "\treturn *(int*)gResources[theId];\n";
 		aSrcOutput += "}\n\n";
 
 		// GetImageRefById
 
-		aSrcOutput += fmt::format("Image*& Sexy::{}GetImageRefById(int theId)\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("Image*& Sexy::{}GetImageRefById(int theId)\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "{\n";
 		aSrcOutput += "\treturn *(Image**)gResources[theId];\n";
 		aSrcOutput += "}\n\n";
 
 		// GetFontRefById
 
-		aSrcOutput += fmt::format("Font*& Sexy::{}GetFontRefById(int theId)\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("Font*& Sexy::{}GetFontRefById(int theId)\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "{\n";
 		aSrcOutput += "\treturn *(Font**)gResources[theId];\n";
 		aSrcOutput += "}\n\n";
 
 		// GetSoundRefById
 
-		aSrcOutput += fmt::format("int& Sexy::{}GetSoundRefById(int theId)\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("int& Sexy::{}GetSoundRefById(int theId)\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "{\n";
 		aSrcOutput += "\treturn *(int*)gResources[theId];\n";
 		aSrcOutput += "}\n\n";
 
 		// GetIdByVariable
 
-		aSrcOutput += fmt::format("static Sexy::{}ResourceId {}GetIdByVariable(const void *theVariable)\n{{\n", FUNCTION_PREFIX_TODO, FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("static Sexy::{}ResourceId {}GetIdByVariable(const void *theVariable)\n{{\n", theManifest.mFunctionPrefix.c_str(), theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "\ttypedef std::map<int,int> MyMap;";
 		aSrcOutput += "\tstatic MyMap aMap;\n";
 		aSrcOutput += "\tif(gNeedRecalcVariableToIdMap)\n\t{\n";
 		aSrcOutput += "\t\tgNeedRecalcVariableToIdMap = false;\n";
 		aSrcOutput += "\t\taMap.clear();\n";
-		aSrcOutput += fmt::format("\t\tfor(int i=0; i<{}RESOURCE_ID_MAX; i++)\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("\t\tfor(int i=0; i<{}RESOURCE_ID_MAX; i++)\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "\t\t\taMap[*(int*)gResources[i]] = i;\n\t}\n\n";
 		aSrcOutput += "\tMyMap::iterator anItr = aMap.find((int)theVariable);\n";
 		aSrcOutput += "\tif (anItr == aMap.end())\n";
-		aSrcOutput += fmt::format("\t\treturn {}RESOURCE_ID_MAX;\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("\t\treturn {}RESOURCE_ID_MAX;\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "\telse\n";
-		aSrcOutput += fmt::format("\t\treturn ({}ResourceId) anItr->second;\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("\t\treturn ({}ResourceId) anItr->second;\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "}\n\n";
 
 		// GetIdByImage
 
-		aSrcOutput += fmt::format("Sexy::{}ResourceId Sexy::{}GetIdByImage(Image *theImage)\n", FUNCTION_PREFIX_TODO, FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("Sexy::{}ResourceId Sexy::{}GetIdByImage(Image *theImage)\n", theManifest.mFunctionPrefix.c_str(), theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "{\n";
-		aSrcOutput += fmt::format("\treturn {}GetIdByVariable(theImage);\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("\treturn {}GetIdByVariable(theImage);\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "}\n\n";
 
 		// GetIdByFont
 
-		aSrcOutput += fmt::format("Sexy::{}ResourceId Sexy::{}GetIdByFont(Font *theFont)\n", FUNCTION_PREFIX_TODO, FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("Sexy::{}ResourceId Sexy::{}GetIdByFont(Font *theFont)\n", theManifest.mFunctionPrefix.c_str(), theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "{\n";
-		aSrcOutput += fmt::format("\treturn {}GetIdByVariable(theFont);\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("\treturn {}GetIdByVariable(theFont);\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "}\n\n";
 
 		// GetIdBySound
 
-		aSrcOutput += fmt::format("Sexy::{}ResourceId Sexy::{}GetIdBySound(int theSound)\n", FUNCTION_PREFIX_TODO, FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("Sexy::{}ResourceId Sexy::{}GetIdBySound(int theSound)\n", theManifest.mFunctionPrefix.c_str(), theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "{\n";
-		aSrcOutput += fmt::format("\treturn {}GetIdByVariable((void*)theSound);\n", FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("\treturn {}GetIdByVariable((void*)theSound);\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "}\n\n";
 
 		// GetStringIdById
 
-		aSrcOutput += fmt::format("const char* Sexy::{}GetStringIdById(int theId)\n", FUNCTION_PREFIX_TODO, FUNCTION_PREFIX_TODO);
+		aSrcOutput += fmt::format("const char* Sexy::{}GetStringIdById(int theId)\n", theManifest.mFunctionPrefix.c_str(), theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "{\n";
 		aSrcOutput += "\tswitch(theId)\n";
 		aSrcOutput += "\t{\n";
@@ -278,15 +275,15 @@ public:
 		aHeaderOutput += "\tclass Image;\n";
 		aHeaderOutput += "\tclass Font;\n";
 
-		aHeaderOutput += fmt::format("\tImage* {}LoadImageById(ResourceManager *theManager, int theId);", FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\tvoid {}ReplaceImageById(ResourceManager *theManager, int theId, Image *theImage);\n", FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\tbool {}ExtractResourcesByName(ResourceManager *theManager, const char *theName);\n\n", FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\tbool {}ExtractResourcesByName(ResourceManager *theManager, const char *theName);\n\n", FUNCTION_PREFIX_TODO);
+		aHeaderOutput += fmt::format("\tImage* {}LoadImageById(ResourceManager *theManager, int theId);", theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\tvoid {}ReplaceImageById(ResourceManager *theManager, int theId, Image *theImage);\n", theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\tbool {}ExtractResourcesByName(ResourceManager *theManager, const char *theName);\n\n", theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\tbool {}ExtractResourcesByName(ResourceManager *theManager, const char *theName);\n\n", theManifest.mFunctionPrefix.c_str());
 
 		for (auto group : theManifest.mGroupMap)
 		{
 			aHeaderOutput += fmt::format("\t// {} Resources\n", group.first.c_str());
-			aHeaderOutput += fmt::format("\tbool {}Extract{}Resources(ResourceManager *theMgr);\n", FUNCTION_PREFIX_TODO, group.first.c_str());
+			aHeaderOutput += fmt::format("\tbool {}Extract{}Resources(ResourceManager *theMgr);\n", theManifest.mFunctionPrefix.c_str(), group.first.c_str());
 
 			DefaultSettings* aLastSettings = nullptr;
 			for (auto res : group.second.mResourceMap)
@@ -319,7 +316,7 @@ public:
 
 		}
 
-		aHeaderOutput += fmt::format("\tenum {}ResourceId\n", FUNCTION_PREFIX_TODO);
+		aHeaderOutput += fmt::format("\tenum {}ResourceId\n", theManifest.mFunctionPrefix.c_str());
 		aHeaderOutput += "\t{\n";
 
 		for (auto group : theManifest.mGroupMap)
@@ -341,20 +338,20 @@ public:
 			}
 
 		}
-		aHeaderOutput += fmt::format("\t\t{}RESOURCE_ID_MAX\n", FUNCTION_PREFIX_TODO);
+		aHeaderOutput += fmt::format("\t\t{}RESOURCE_ID_MAX\n", theManifest.mFunctionPrefix.c_str());
 		aHeaderOutput += "\t};\n\n";
-		aHeaderOutput += fmt::format("\tImage* {}GetImageById(int theId);\n", FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\tFont* {}GetFontById(int theId);\n", FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\tint {}GetSoundById(int theId);\n\n", FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\tImage*& {}GetImageRefById(int theId);\n", FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\tFont*& {}GetFontRefById(int theId);\n", FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\tint& {}GetSoundRefById(int theId);\n\n", FUNCTION_PREFIX_TODO);
+		aHeaderOutput += fmt::format("\tImage* {}GetImageById(int theId);\n", theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\tFont* {}GetFontById(int theId);\n", theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\tint {}GetSoundById(int theId);\n\n", theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\tImage*& {}GetImageRefById(int theId);\n", theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\tFont*& {}GetFontRefById(int theId);\n", theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\tint& {}GetSoundRefById(int theId);\n\n", theManifest.mFunctionPrefix.c_str());
 
-		aHeaderOutput += fmt::format("\t{}ResourceId {}GetIdByImage(Image *theImage);\n", FUNCTION_PREFIX_TODO, FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\t{}ResourceId {}GetIdByFont(Font *theFont);\n", FUNCTION_PREFIX_TODO, FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\t{}ResourceId {}GetIdBySound(int theSound);\n\n", FUNCTION_PREFIX_TODO, FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\tconst char* {}GetStringIdById(int theId);\n", FUNCTION_PREFIX_TODO);
-		aHeaderOutput += fmt::format("\t{}ResourceId {}GetIdByStringId(const char *theStringId);\n\n", FUNCTION_PREFIX_TODO, FUNCTION_PREFIX_TODO);
+		aHeaderOutput += fmt::format("\t{}ResourceId {}GetIdByImage(Image *theImage);\n", theManifest.mFunctionPrefix.c_str(), theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\t{}ResourceId {}GetIdByFont(Font *theFont);\n", theManifest.mFunctionPrefix.c_str(), theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\t{}ResourceId {}GetIdBySound(int theSound);\n\n", theManifest.mFunctionPrefix.c_str(), theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\tconst char* {}GetStringIdById(int theId);\n", theManifest.mFunctionPrefix.c_str());
+		aHeaderOutput += fmt::format("\t{}ResourceId {}GetIdByStringId(const char *theStringId);\n\n", theManifest.mFunctionPrefix.c_str(), theManifest.mFunctionPrefix.c_str());
 
 		aHeaderOutput += "} // namespace Sexy\n";
 

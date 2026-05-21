@@ -14,7 +14,6 @@ endforeach()
 add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_link_libraries(${PROJECT_NAME} PUBLIC 
-    SDL3::SDL3-static
     wx::base wx::core
     tinyxml2
     fmt
