@@ -203,7 +203,7 @@ public:
 		aSrcOutput += "\t\taMap.clear();\n";
 		aSrcOutput += fmt::format("\t\tfor(int i=0; i<{}RESOURCE_ID_MAX; i++)\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "\t\t\taMap[*(int*)gResources[i]] = i;\n\t}\n\n";
-		aSrcOutput += "\tMyMap::iterator anItr = aMap.find((int)theVariable);\n";
+		aSrcOutput += "\tMyMap::iterator anItr = aMap.find((int)(uintptr_t)theVariable);\n";
 		aSrcOutput += "\tif (anItr == aMap.end())\n";
 		aSrcOutput += fmt::format("\t\treturn {}RESOURCE_ID_MAX;\n", theManifest.mFunctionPrefix.c_str());
 		aSrcOutput += "\telse\n";
