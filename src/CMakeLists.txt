@@ -1,5 +1,8 @@
 # CmakeLists.txt
-project(ResourceGen)
+
+find_package(wxWidgets CONFIG REQUIRED  COMPONENTS core base)
+find_package(tinyxml2 CONFIG REQUIRED)
+find_package(fmt CONFIG REQUIRED)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/*.c"
@@ -13,11 +16,23 @@ endforeach()
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 
-target_link_libraries(${PROJECT_NAME} PUBLIC 
-    wx::base wx::core
-    tinyxml2
-    fmt
+set(EXPORT_DIR "${CMAKE_SOURCE_DIR}/Export")
+
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${EXPORT_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${EXPORT_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${EXPORT_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${EXPORT_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${EXPORT_DIR}"
 )
+
+target_link_libraries(${PROJECT_NAME} PUBLIC 
+    wx::core wx::base
+    tinyxml2::tinyxml2
+    fmt::fmt
+)
+
+target_compile_definitions(${PROJECT_NAME} PRIVATE WXUSINGDLL)
 
 target_include_directories(${PROJECT_NAME} PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}"

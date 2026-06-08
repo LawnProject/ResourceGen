@@ -309,7 +309,6 @@ void ResourceFrame::OnItemRenameEnd(wxTreeEvent& event)
 void ResourceFrame::SetFrameworkToSAF(wxCommandEvent& event)
 {
     mResourceManifest.mFrameworkVersion = FrameworkVersion::VERSION_SEXYAPPFRAMEWORK;
-    if (mPalletize != nullptr) mPalletize->Enable();
     if (mMinimizeSubdivisions != nullptr) mMinimizeSubdivisions->Enable();
     if (mDDSurface != nullptr) mDDSurface->SetLabel("Use a DDSurface");
 
@@ -318,7 +317,6 @@ void ResourceFrame::SetFrameworkToSAF(wxCommandEvent& event)
 void ResourceFrame::SetFrameworkToResodded(wxCommandEvent& event)
 {
     mResourceManifest.mFrameworkVersion = FrameworkVersion::VERSION_RESODDEDFRAMEWORK;
-    if (mPalletize != nullptr) mPalletize->Disable();
     if (mMinimizeSubdivisions != nullptr) mMinimizeSubdivisions->Disable();
     if (mDDSurface != nullptr) mDDSurface->SetLabel("Use a GPUSurface");
 }
@@ -597,7 +595,6 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
                 if (mResourceManifest.mFrameworkVersion == FrameworkVersion::VERSION_RESODDEDFRAMEWORK)
                 {
                     mDDSurface->SetLabel("Use a GPUSurface");
-                    mPalletize->Disable();
                     mMinimizeSubdivisions->Disable();
                 }
 

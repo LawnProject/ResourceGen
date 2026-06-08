@@ -68,7 +68,7 @@ private:
             wxImage img = mOriginal.ConvertToImage();
             float scale = std::min((float)sz.x / mOriginal.GetWidth(), (float)sz.y / mOriginal.GetHeight());
             if (scale == 0)
-                scale = 0.01;
+                scale = 0.01f;
             img.Rescale(mOriginal.GetWidth() * scale, mOriginal.GetHeight() * scale, wxIMAGE_QUALITY_HIGH);
             mScaled = wxBitmap(img);
         }
