@@ -14,7 +14,11 @@ foreach(EXCLUDED_FILE IN LISTS EXCLUDE_FILES)
     list(REMOVE_ITEM SOURCES "${EXCLUDED_FILE}")
 endforeach()
 
-add_executable(${PROJECT_NAME} ${SOURCES})
+if (WIN32)
+    add_executable(${PROJECT_NAME} WIN32 ${SOURCES})
+else()
+    add_executable(${PROJECT_NAME} ${SOURCES})
+endif()
 
 set(EXPORT_DIR "${CMAKE_SOURCE_DIR}/Export")
 

@@ -131,6 +131,8 @@ public:
 	~ResourceManifest();
 
 	std::string mFunctionPrefix;
+	std::string mHeaderPath = "\"Resources.h\"";
+	std::string mManagerPath = "\"SexyAppFramework/ResourceManager.h\"";
 	void AddGroup(std::string theName);
 	std::shared_ptr<ResourceImage> AddImage(std::string theGroup, std::string theName);
 	std::shared_ptr<ResourceSound> AddSound(std::string theGroup, std::string theName);

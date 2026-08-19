@@ -69,7 +69,7 @@ void CollectExpandedItems(wxTreeCtrl* tree, wxTreeItemId root, std::vector<std::
 
 
 ResourceFrame::ResourceFrame()
-    : wxFrame(NULL, wxID_ANY, "ResourceGen - a1.0.1", wxDefaultPosition, wxSize(800, 500))
+    : wxFrame(NULL, wxID_ANY, "ResourceGen - a1.1.0", wxDefaultPosition, wxSize(800, 500))
 {
     wxInitAllImageHandlers();
 
@@ -336,7 +336,7 @@ void ResourceFrame::OnGenerateSourceFile(wxCommandEvent& event)
     if (saveFileDialog.ShowModal() == wxID_CANCEL)
         return;
 
-    std::string aSrcOutput = ResourceSourceGen::GenerateSourceFile(mResourceManifest, saveFileDialog.GetFilename().ToStdString());
+    std::string aSrcOutput = ResourceSourceGen::GenerateSourceFile(mResourceManifest, mResourceManifest.mHeaderPath, mResourceManifest.mManagerPath);
     std::string aHeaderOutput = ResourceSourceGen::GenerateHeaderFile(mResourceManifest, saveFileDialog.GetFilename().ToStdString());
     wxTextFile file;
     file.Create(saveFileDialog.GetPath() + ".cpp");
@@ -397,6 +397,8 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
     mUnderline = nullptr;
     mStepperSize = nullptr;
     mFunctionPrefix = nullptr;
+    mHeaderPath = nullptr;
+    mManagerPath = nullptr;
     mPathField = nullptr;
     mRightPanel->SetSizer(nullptr);
 
@@ -835,11 +837,29 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
             mFunctionPrefix->SetValue(mResourceManifest.mFunctionPrefix);
             Bind(wxEVT_TEXT, &ResourceFrame::SetFunctionPrefix, this, ID_MANIFEST_FUNCTION_PREFIX);
 
+            mHeaderPath = new wxTextCtrl(settingsPanel, ID_MANIFEST_HEADER_PATH);
+            mHeaderPath->SetValue(mResourceManifest.mHeaderPath);
+            Bind(wxEVT_TEXT, &ResourceFrame::SetHeaderPath, this, ID_MANIFEST_HEADER_PATH);
+
+            mManagerPath = new wxTextCtrl(settingsPanel, ID_MANIFEST_MANAGER_PATH);
+            mManagerPath->SetValue(mResourceManifest.mManagerPath);
+            Bind(wxEVT_TEXT, &ResourceFrame::SetManagerPath, this, ID_MANIFEST_MANAGER_PATH);
+
             settingsSizer->Add(new wxStaticText(settingsPanel, wxID_ANY, "Manifest Settings"), 0);
             wxBoxSizer* funcThing = new wxBoxSizer(wxHORIZONTAL);
             funcThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "Function Prefix:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
             funcThing->Add(mFunctionPrefix, 1);
             settingsSizer->Add(funcThing, 0, wxEXPAND | wxALL, 5);
+
+            wxBoxSizer* headerThing = new wxBoxSizer(wxHORIZONTAL);
+            headerThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "Header Path:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
+            headerThing->Add(mHeaderPath, 1);
+            settingsSizer->Add(headerThing, 0, wxEXPAND | wxALL, 5);
+
+            wxBoxSizer* managerThing = new wxBoxSizer(wxHORIZONTAL);
+            managerThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "ResourceManager Path:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
+            managerThing->Add(mManagerPath, 1);
+            settingsSizer->Add(managerThing, 0, wxEXPAND | wxALL, 5);
 
             settingsPanel->SetSizer(settingsSizer);
             settingsPanel->FitInside();
@@ -1133,6 +1153,16 @@ void ResourceFrame::MoveDownItem(wxCommandEvent& event)
 void ResourceFrame::SetFunctionPrefix(wxCommandEvent& event)
 {
     mResourceManifest.mFunctionPrefix = mFunctionPrefix->GetValue();
+}
+
+void ResourceFrame::SetHeaderPath(wxCommandEvent& event)
+{
+    mResourceManifest.mHeaderPath = mHeaderPath->GetValue();
+}
+
+void ResourceFrame::SetManagerPath(wxCommandEvent& event)
+{
+    mResourceManifest.mManagerPath = mManagerPath->GetValue();
 }
 
 void ResourceFrame::SetResourcePath(wxCommandEvent& event)

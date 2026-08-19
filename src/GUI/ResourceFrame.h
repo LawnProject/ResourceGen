@@ -54,6 +54,8 @@ class ResourceFrame : public wxFrame
 		ID_RESOURCE_FONT_UNDERLINE_BOX,
 		ID_RESOURCE_FONT_SIZE_STEP,
 		ID_MANIFEST_FUNCTION_PREFIX,
+		ID_MANIFEST_HEADER_PATH,
+		ID_MANIFEST_MANAGER_PATH,
 		ID_FRAMEWORK_SAF = wxID_HIGHEST + 3001,
 		ID_FRAMEWORK_RESODDEDFRAMEWORK,
 	};
@@ -68,6 +70,8 @@ public:
 	wxPanel* mRightPanel = nullptr;
 
 	wxTextCtrl* mPathField = nullptr;
+	wxTextCtrl* mHeaderPath = nullptr;
+	wxTextCtrl* mManagerPath = nullptr;
 	wxTextCtrl* mFunctionPrefix = nullptr;
 
 
@@ -147,6 +151,8 @@ private:
 
 	void SetResourcePath(wxCommandEvent& event);
 	void SetFunctionPrefix(wxCommandEvent& event);
+	void SetHeaderPath(wxCommandEvent& event);
+	void SetManagerPath(wxCommandEvent& event);
 
 	// Image functions
 	void SetImageColumns(wxSpinEvent& event);

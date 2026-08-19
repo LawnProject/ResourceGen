@@ -9,12 +9,12 @@ public:
 	ResourceSourceGen() {}
 	~ResourceSourceGen() {}
 
-	static std::string GenerateSourceFile(const ResourceManifest& theManifest, const std::string& theFilename)
+	static std::string GenerateSourceFile(const ResourceManifest& theManifest, const std::string& theFilename, const std::string& theManagerPath)
 	{
 		std::string aSrcOutput;
 
-		aSrcOutput += fmt::format("#include \"{}.h\"\n", theFilename.c_str());
-		aSrcOutput += "#include \"SexyAppFramework/ResourceManager.h\"\n";
+		aSrcOutput += fmt::format("#include {}\n", theFilename.c_str());
+		aSrcOutput += fmt::format("#include {}\n", theManagerPath.c_str());
 		aSrcOutput += "using namespace Sexy;\n\n";
 		aSrcOutput += "#pragma warning(disable:4311 4312)\n\n";
 		aSrcOutput += "static bool gNeedRecalcVariableToIdMap = false;\n\n";
