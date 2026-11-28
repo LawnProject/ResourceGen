@@ -30,7 +30,7 @@ public:
 				aSrcOutput += fmt::format("\tif (strcmp(theName,\"{}\")==0) return {}Extract{}Resources(theManager);\n", group.first.c_str(), theManifest.mFunctionPrefix.c_str(), group.first.c_str());
 			aCanGenerateElse = true;
 		}
-			
+
 		aSrcOutput += "\treturn false;\n}\n\n";
 
 		// GetIdByStringId
@@ -94,9 +94,12 @@ public:
 				{
 					case ResourceSubType::TYPE_IMAGE: aMethodName = "GetImageThrow"; break;
 					case ResourceSubType::TYPE_SOUND: aMethodName = "GetSoundThrow"; break;
-					case ResourceSubType::TYPE_FONT: aMethodName = "GetFontThrow"; break;					
+					case ResourceSubType::TYPE_FONT: aMethodName = "GetFontThrow"; break;
 					case ResourceSubType::TYPE_DEFAULT_SETTINGS:
 						aLastSettings = group.second.GetDefaultSettings(res.second->mID).get();
+						continue;
+					case ResourceSubType::TYPE_NONE:
+						// Tree-only marker; never stored as a resource, nothing to load.
 						continue;
 				}
 

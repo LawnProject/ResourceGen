@@ -70,7 +70,7 @@ void ResourceManifest::Export(std::string theXMLPath)
 		XMLElement* aGroup = aDocument.NewElement("Resources");
 		aGroup->SetAttribute("id", group.first.c_str());
 		aRoot->InsertFirstChild(aGroup);
-		
+
 		for (auto pair : group.second.mResourceMap)
 		{
 			auto element = pair.second;
@@ -147,7 +147,7 @@ void ResourceManifest::Export(std::string theXMLPath)
 
 						anImage->SetAttribute("perframedelay", image->mPerFrameDelay.c_str());
 					}
-						
+
 					if (!image->mFrameMap.empty())
 					{
 						auto new_end = remove(image->mFrameMap.begin(), image->mFrameMap.end(), ' ');
@@ -155,7 +155,7 @@ void ResourceManifest::Export(std::string theXMLPath)
 
 						anImage->SetAttribute("framemap", image->mFrameMap.c_str());
 					}
-						
+
 
 					break;
 				}
@@ -166,11 +166,12 @@ void ResourceManifest::Export(std::string theXMLPath)
 					aSound->SetAttribute("id", element->mID.c_str());
 					aSound->SetAttribute("path", element->mPath.c_str());
 
-					if (sound->mVolume > 0)
+					// Negative volume means "not set"; 0 is a valid (muted) volume.
+					if (sound->mVolume >= 0)
 						aSound->SetAttribute("volume", sound->mVolume);
 
 					if (sound->mPanning != 0)
-						aSound->SetAttribute("volume", sound->mPanning);
+						aSound->SetAttribute("pan", sound->mPanning);
 
 					break;
 				}
@@ -179,7 +180,7 @@ void ResourceManifest::Export(std::string theXMLPath)
 					std::shared_ptr<ResourceFont> font = std::static_pointer_cast<ResourceFont>(element);
 					XMLElement* aFont = aGroup->InsertNewChildElement("Font");
 					aFont->SetAttribute("id", element->mID.c_str());
-					
+
 					if (font->mIsSystemFont)
 					{
 						aFont->SetAttribute("path", ("!sys:" + element->mPath).c_str());
@@ -205,6 +206,9 @@ void ResourceManifest::Export(std::string theXMLPath)
 					anImage->SetAttribute("path", element->mPath.c_str());
 					break;
 				}
+				case ResourceSubType::TYPE_NONE:
+					// Tree-only marker; never stored as a resource.
+					break;
 			}
 
 		}
@@ -314,7 +318,7 @@ void ResourceManifest::Import(std::string theXMLPath)
 					res->mVolume = atof(child->Attribute("volume"));
 
 				if (child->Attribute("pan") != 0)
-					res->mPanning = atof(child->Attribute("pan"));
+					res->mPanning = atoi(child->Attribute("pan"));
 			}
 			else if (aName == "Font")
 			{

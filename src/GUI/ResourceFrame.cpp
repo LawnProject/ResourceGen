@@ -5,6 +5,8 @@
 #include <wx/spinctrl.h>
 #include <wx/statline.h>
 #include <wx/splitter.h>
+#include <algorithm>
+#include <cmath>
 #include <filesystem>
 #include <wx/textfile.h>
 
@@ -110,7 +112,7 @@ ResourceFrame::ResourceFrame()
     menuBar->Append(menuHelp, "&Help");
 
     SetMenuBar(menuBar);
-    
+
     wxSplitterWindow* splitter = new wxSplitterWindow(this);
 
     mLeftPanel = new wxPanel(splitter);
@@ -124,7 +126,6 @@ ResourceFrame::ResourceFrame()
     mLeftPanel->SetSizer(leftSizer);
 
     mRightPanel = new wxPanel(splitter);
-    mRightPanel->SetBackgroundColour(*wxWHITE);
 
     splitter->SplitVertically(mLeftPanel, mRightPanel, 250);
     splitter->SetMinimumPaneSize(100);
@@ -168,7 +169,7 @@ void ResourceFrame::OnNewFile(wxCommandEvent& event)
     mResourceTree->DeleteAllItems();
     mRoot = mResourceTree->AddRoot("Resource Project");
     mResourceTree->SetItemData(mRoot, new ResourceItemData("ROOT", ResourceType::TYPE_ROOT));
-    mResourceTree->ExpandAll();    
+    mResourceTree->ExpandAll();
     mRightPanel->DestroyChildren();
     mAlphaMaskField = nullptr;
     mAlphaGridField = nullptr;
@@ -211,22 +212,7 @@ void ResourceFrame::OnOpenFile(wxCommandEvent& event)
         AddGroupImpl(group.first);
         for (auto res : group.second.mResourceMap)
         {
-            switch (res.second->mType)
-            {
-            case ResourceSubType::TYPE_IMAGE:
-                AddImageImpl(res.first, group.first);
-                break;
-            case ResourceSubType::TYPE_SOUND:
-                AddSoundImpl(res.first, group.first);
-                break;
-            case ResourceSubType::TYPE_FONT:
-                AddFontImpl(res.first, group.first);
-                break;
-            case ResourceSubType::TYPE_DEFAULT_SETTINGS:
-                AddDefaultSettingsImpl(res.first, group.first);
-                break;
-            }
-            
+            AddResourceImpl(res.first, group.first, res.second->mType);
         }
     }
 }
@@ -240,7 +226,7 @@ void ResourceFrame::OnItemRenameEnd(wxTreeEvent& event)
 {
     if (event.IsEditCancelled())
         return;
-    std::string aNewName = event.GetLabel();
+    std::string aNewName = event.GetLabel().ToStdString();
 
     wxTreeItemId hoveredItem = event.GetItem();
 
@@ -284,7 +270,7 @@ void ResourceFrame::OnItemRenameEnd(wxTreeEvent& event)
         mResourceManifest.mGroupMap.erase(mItemStrEditingNow);
         wxTreeItemIdValue cookie;
         wxTreeItemId ch = mResourceTree->GetFirstChild(hoveredItem, cookie);
-        while (ch.IsOk()) 
+        while (ch.IsOk())
         {
             ResourceItemData* childData = (ResourceItemData*)mResourceTree->GetItemData(ch);
             childData->mParent = aNewName;
@@ -344,8 +330,8 @@ void ResourceFrame::OnGenerateSourceFile(wxCommandEvent& event)
     file.Clear();
     file.AddLine(aSrcOutput);
     file.Write();
-    file.Close();    
-    wxLogMessage("Succesfully exported " + saveFileDialog.GetFilename().ToStdString() + ".cpp");
+    file.Close();
+    wxLogMessage("Succesfully exported " + saveFileDialog.GetFilename() + ".cpp");
 
     file.Create(saveFileDialog.GetPath() + ".h");
     file.Open(saveFileDialog.GetPath() + ".h");
@@ -354,7 +340,7 @@ void ResourceFrame::OnGenerateSourceFile(wxCommandEvent& event)
     file.Write();
     file.Close();
 
-    wxLogMessage("Succesfully exported " + saveFileDialog.GetFilename().ToStdString() + ".h");
+    wxLogMessage("Succesfully exported " + saveFileDialog.GetFilename() + ".h");
     wxLogMessage("Succesfully exported source files");
 }
 
@@ -373,7 +359,7 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
     mResourceTree->SelectItem(mCurrentResource);
     ResourceItemData* aResourceData = (ResourceItemData*)mResourceTree->GetItemData(mCurrentResource);
     mRightPanel->Freeze();
-    mRightPanel->DestroyChildren(); 
+    mRightPanel->DestroyChildren();
     //Manually null them here
     mAlphaMaskField = nullptr;
     mAlphaGridField = nullptr;
@@ -390,7 +376,7 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
     mPerFrameDelayField = nullptr;
     mAnimTypes = nullptr;
     mFrameMapField = nullptr;
-    mPreviewImage = nullptr;	
+    mPreviewImage = nullptr;
     mBold = nullptr;
     mItalic = nullptr;
     mShadow = nullptr;
@@ -435,7 +421,7 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
                 settingsSizer->Add(pathThing, 0, wxEXPAND | wxALL, 5);
 
                 wxSpinCtrl* aStepperCol = new wxSpinCtrl(settingsPanel, ID_RESOURCE_STEP_COL);
-                aStepperCol->SetMin(1);
+                aStepperCol->SetRange(1, aStepperCol->GetMax());
                 wxBoxSizer* colThing = new wxBoxSizer(wxHORIZONTAL);
                 colThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "Columns:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
                 colThing->Add(aStepperCol, 1);
@@ -444,7 +430,7 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
                 Bind(wxEVT_SPINCTRL, &ResourceFrame::SetImageColumns, this, ID_RESOURCE_STEP_COL);
 
                 wxSpinCtrl* aStepperRow = new wxSpinCtrl(settingsPanel, ID_RESOURCE_STEP_ROW);
-                aStepperRow->SetMin(1);
+                aStepperRow->SetRange(1, aStepperRow->GetMax());
                 wxBoxSizer* rowThing = new wxBoxSizer(wxHORIZONTAL);
                 rowThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "Rows:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
                 rowThing->Add(aStepperRow, 1);
@@ -552,7 +538,7 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
                 Bind(wxEVT_CHOICE, &ResourceFrame::SetImageAnimType, this, ID_RESOURCE_ANIMTYPE_BOX);
 
                 wxSpinCtrl* aStepperFrameDelay= new wxSpinCtrl(settingsPanel, ID_RESOURCE_FRAMEDELAY_STEP);
-                aStepperFrameDelay->SetMin(-1);
+                aStepperFrameDelay->SetRange(-1, aStepperFrameDelay->GetMax());
                 wxBoxSizer* frameThing1 = new wxBoxSizer(wxHORIZONTAL);
                 frameThing1->Add(new wxStaticText(settingsPanel, wxID_ANY, "Frame Delay:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
                 frameThing1->Add(aStepperFrameDelay, 1);
@@ -561,7 +547,7 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
                 Bind(wxEVT_SPINCTRL, &ResourceFrame::SetImageFrameDelay, this, ID_RESOURCE_FRAMEDELAY_STEP);
 
                 wxSpinCtrl* aStepperBeginDelay= new wxSpinCtrl(settingsPanel, ID_RESOURCE_BEGINDELAY_STEP);
-                aStepperBeginDelay->SetMin(-1);
+                aStepperBeginDelay->SetRange(-1, aStepperBeginDelay->GetMax());
                 wxBoxSizer* frameThing2 = new wxBoxSizer(wxHORIZONTAL);
                 frameThing2->Add(new wxStaticText(settingsPanel, wxID_ANY, "Begin Delay:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
                 frameThing2->Add(aStepperBeginDelay, 1);
@@ -570,7 +556,7 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
                 Bind(wxEVT_SPINCTRL, &ResourceFrame::SetImageBeginFrameDelay, this, ID_RESOURCE_BEGINDELAY_STEP);
 
                 wxSpinCtrl* aStepperEndDelay = new wxSpinCtrl(settingsPanel, ID_RESOURCE_ENDDELAY_STEP);
-                aStepperEndDelay->SetMin(-1);
+                aStepperEndDelay->SetRange(-1, aStepperEndDelay->GetMax());
                 wxBoxSizer* frameThing3 = new wxBoxSizer(wxHORIZONTAL);
                 frameThing3->Add(new wxStaticText(settingsPanel, wxID_ANY, "End Delay:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
                 frameThing3->Add(aStepperEndDelay, 1);
@@ -631,23 +617,21 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
 
 
                 wxSpinCtrl* aStepperVol = new wxSpinCtrl(settingsPanel, ID_RESOURCE_VOLUME_STEP);
-                aStepperVol->SetMin(-1);
-                aStepperVol->SetMax(100);
+                aStepperVol->SetRange(-1, 100);
                 wxBoxSizer* colThing = new wxBoxSizer(wxHORIZONTAL);
-                colThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "Volume (0-100):"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
+                colThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "Volume (0-100, -1 = default):"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
                 colThing->Add(aStepperVol, 1);
                 settingsSizer->Add(colThing, 0, wxEXPAND | wxALL, 5);
-                aStepperVol->SetValue(aSoundData->mVolume * 100); //Do the 0-100 range
+                aStepperVol->SetValue(aSoundData->mVolume < 0 ? -1 : (int)std::lround(aSoundData->mVolume * 100)); // 0-100 %, -1 = not set
                 Bind(wxEVT_SPINCTRL, &ResourceFrame::SetSoundVolume, this, ID_RESOURCE_VOLUME_STEP);
 
                 wxSpinCtrl* aStepperPan = new wxSpinCtrl(settingsPanel, ID_RESOURCE_PANNING_STEP);
-                aStepperPan->SetMin(-1000); //todo: determine max bounds of panning
-                aStepperPan->SetMax(1000);
+                aStepperPan->SetRange(-10000, 10000); // PopCap/DirectSound pan range, stored as-is
                 wxBoxSizer* rowThing = new wxBoxSizer(wxHORIZONTAL);
-                rowThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "Panning:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
+                rowThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "Panning (-10000 to 10000):"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
                 rowThing->Add(aStepperPan, 1);
                 settingsSizer->Add(rowThing, 0, wxEXPAND | wxALL, 5);
-                aStepperPan->SetValue(aSoundData->mPanning * 100);
+                aStepperPan->SetValue(aSoundData->mPanning);
                 Bind(wxEVT_SPINCTRL, &ResourceFrame::SetSoundPanning, this, ID_RESOURCE_PANNING_STEP);
 
                 break;
@@ -692,7 +676,7 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
                 Bind(wxEVT_CHECKBOX, &ResourceFrame::SetFontUnderline, this, ID_RESOURCE_FONT_UNDERLINE_BOX);
 
                 mStepperSize = new wxSpinCtrl(settingsPanel, ID_RESOURCE_FONT_SIZE_STEP);
-                mStepperSize->SetMin(1);
+                mStepperSize->SetRange(1, mStepperSize->GetMax());
                 wxBoxSizer* rowThing = new wxBoxSizer(wxHORIZONTAL);
                 rowThing->Add(new wxStaticText(settingsPanel, wxID_ANY, "Size:"), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
                 rowThing->Add(mStepperSize, 1);
@@ -718,8 +702,11 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
                 }
                 break;
             }
+            case ResourceSubType::TYPE_NONE:
+                // Root/group nodes have no resource settings.
+                break;
             }
-            
+
             settingsPanel->SetSizer(settingsSizer);
             settingsPanel->FitInside();
 
@@ -752,6 +739,8 @@ void ResourceFrame::OnTreeClick(wxTreeEvent& event)
                     possiblePath = possiblePath + aLastDefaultSettings->mPath + "/";
                 }
                 possiblePath = possiblePath + mResourceManifest.mGroupMap[aResourceData->mParent].GetResource(aResourceData->mID)->mPath;
+                // Manifests often use Windows separators; '/' works on every platform.
+                std::replace(possiblePath.begin(), possiblePath.end(), '\\', '/');
 
                 if (aResourceData->mSubType == ResourceSubType::TYPE_IMAGE)
                 {
@@ -885,7 +874,7 @@ void ResourceFrame::OnTreeRightClick(wxTreeEvent& event)
     ResourceItemData* data = (ResourceItemData*)mResourceTree->GetItemData(hoveredItem);
 
     wxMenu menu;
-    
+
     if (data->mType == ResourceType::TYPE_ROOT)
     {
         menu.Append(ID_TREE_ADD_GROUP, "Add Group");
@@ -1047,22 +1036,7 @@ void ResourceFrame::MoveUpItem(wxCommandEvent& event)
         AddGroupImpl(group.first);
         for (auto res : group.second.mResourceMap)
         {
-            switch (res.second->mType)
-            {
-            case ResourceSubType::TYPE_IMAGE:
-                AddImageImpl(res.first, group.first);
-                break;
-            case ResourceSubType::TYPE_SOUND:
-                AddSoundImpl(res.first, group.first);
-                break;
-            case ResourceSubType::TYPE_FONT:
-                AddFontImpl(res.first, group.first);
-                break;
-            case ResourceSubType::TYPE_DEFAULT_SETTINGS:
-                AddDefaultSettingsImpl(res.first, group.first);
-                break;
-            }
-
+            AddResourceImpl(res.first, group.first, res.second->mType);
         }
     }
     for (auto data : aExpandedData)
@@ -1117,22 +1091,7 @@ void ResourceFrame::MoveDownItem(wxCommandEvent& event)
         AddGroupImpl(group.first);
         for (auto res : group.second.mResourceMap)
         {
-            switch (res.second->mType)
-            {
-            case ResourceSubType::TYPE_IMAGE:
-                AddImageImpl(res.first, group.first);
-                break;
-            case ResourceSubType::TYPE_SOUND:
-                AddSoundImpl(res.first, group.first);
-                break;
-            case ResourceSubType::TYPE_FONT:
-                AddFontImpl(res.first, group.first);
-                break;
-            case ResourceSubType::TYPE_DEFAULT_SETTINGS:
-                AddDefaultSettingsImpl(res.first, group.first);
-                break;
-            }
-
+            AddResourceImpl(res.first, group.first, res.second->mType);
         }
     }
     for (auto data : aExpandedData)
@@ -1327,14 +1286,14 @@ void ResourceFrame::SetSoundVolume(wxSpinEvent& event)
 {
     ResourceItemData* aSoundData = (ResourceItemData*)mResourceTree->GetItemData(mCurrentResource);
     auto aSound = mResourceManifest.mGroupMap[aSoundData->mParent].GetSound(aSoundData->mID);
-    aSound->mVolume = event.GetValue() / 100;
+    aSound->mVolume = event.GetValue() < 0 ? -1.0 : event.GetValue() / 100.0;
 }
 
 void ResourceFrame::SetSoundPanning(wxSpinEvent& event)
 {
     ResourceItemData* aSoundData = (ResourceItemData*)mResourceTree->GetItemData(mCurrentResource);
     auto aSound = mResourceManifest.mGroupMap[aSoundData->mParent].GetSound(aSoundData->mID);
-    aSound->mPanning = event.GetValue() / 100;
+    aSound->mPanning = event.GetValue();
 }
 
 void ResourceFrame::SetFontSys(wxCommandEvent& event)
@@ -1358,7 +1317,7 @@ void ResourceFrame::SetFontSys(wxCommandEvent& event)
         mUnderline->Disable();
         mStepperSize->Disable();
     }
-    
+
 }
 
 void ResourceFrame::SetFontSize(wxSpinEvent& event)
@@ -1401,6 +1360,28 @@ void ResourceFrame::AddGroupImpl(std::string theName)
     wxTreeItemId newItem = mResourceTree->AppendItem(mRoot, theName.c_str());
     mResourceTree->SetItemData(newItem, new ResourceItemData(theName, ResourceType::TYPE_GROUP));
     mItems[theName] = newItem;
+}
+
+void ResourceFrame::AddResourceImpl(std::string theName, std::string theGroup, ResourceSubType theType)
+{
+    switch (theType)
+    {
+    case ResourceSubType::TYPE_IMAGE:
+        AddImageImpl(theName, theGroup);
+        break;
+    case ResourceSubType::TYPE_SOUND:
+        AddSoundImpl(theName, theGroup);
+        break;
+    case ResourceSubType::TYPE_FONT:
+        AddFontImpl(theName, theGroup);
+        break;
+    case ResourceSubType::TYPE_DEFAULT_SETTINGS:
+        AddDefaultSettingsImpl(theName, theGroup);
+        break;
+    case ResourceSubType::TYPE_NONE:
+        // Tree-only marker for root/group nodes; never stored as a resource.
+        break;
+    }
 }
 
 void ResourceFrame::AddImageImpl(std::string theName, std::string theGroup)

@@ -23,7 +23,7 @@ class ResourceSound : public BaseResource
 {
 	public:
 		double mVolume = -1.0;
-		double mPanning = 0;
+		int mPanning = 0; // Integer, as the framework parses it (-10000..10000)
 };
 class ResourceFont : public BaseResource
 {
@@ -58,7 +58,7 @@ class ResourceImage : public BaseResource
 		std::string mAnimationType = "none";
 		int mFrameDelay = -1;
 		int mBeginDelay = -1;
-		int mEndDelay = -1; 
+		int mEndDelay = -1;
 		std::string mPerFrameDelay = ""; //both of em are formatted: 1,2,3,4,5,etc
 		std::string mFrameMap = "";
 };
