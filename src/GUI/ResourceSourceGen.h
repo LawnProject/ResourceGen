@@ -1,6 +1,8 @@
 #pragma once
 
 #include "ResourceManifest.h"
+#include <filesystem>
+#include <fstream>
 #include <fmt/format.h>
 
 class ResourceSourceGen
@@ -8,6 +10,17 @@ class ResourceSourceGen
 public:
 	ResourceSourceGen() {}
 	~ResourceSourceGen() {}
+
+	// Writes <base path>.cpp and <base path>.h.
+	static bool WriteFiles(const ResourceManifest& theManifest, const std::string& theBasePath)
+	{
+		const std::string aName = std::filesystem::path(theBasePath).filename().string();
+		std::ofstream aSource(theBasePath + ".cpp", std::ios::binary);
+		aSource << GenerateSourceFile(theManifest, theManifest.mHeaderPath, theManifest.mManagerPath);
+		std::ofstream aHeader(theBasePath + ".h", std::ios::binary);
+		aHeader << GenerateHeaderFile(theManifest, aName);
+		return aSource.flush().good() && aHeader.flush().good();
+	}
 
 	static std::string GenerateSourceFile(const ResourceManifest& theManifest, const std::string& theFilename, const std::string& theManagerPath)
 	{
@@ -30,7 +43,7 @@ public:
 				aSrcOutput += fmt::format("\tif (strcmp(theName,\"{}\")==0) return {}Extract{}Resources(theManager);\n", group.first.c_str(), theManifest.mFunctionPrefix.c_str(), group.first.c_str());
 			aCanGenerateElse = true;
 		}
-			
+
 		aSrcOutput += "\treturn false;\n}\n\n";
 
 		// GetIdByStringId
@@ -94,9 +107,12 @@ public:
 				{
 					case ResourceSubType::TYPE_IMAGE: aMethodName = "GetImageThrow"; break;
 					case ResourceSubType::TYPE_SOUND: aMethodName = "GetSoundThrow"; break;
-					case ResourceSubType::TYPE_FONT: aMethodName = "GetFontThrow"; break;					
+					case ResourceSubType::TYPE_FONT: aMethodName = "GetFontThrow"; break;
 					case ResourceSubType::TYPE_DEFAULT_SETTINGS:
 						aLastSettings = group.second.GetDefaultSettings(res.second->mID).get();
+						continue;
+					case ResourceSubType::TYPE_NONE:
+						// Tree-only marker; never stored as a resource, nothing to load.
 						continue;
 				}
 

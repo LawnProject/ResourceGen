@@ -23,7 +23,7 @@ class ResourceSound : public BaseResource
 {
 	public:
 		double mVolume = -1.0;
-		double mPanning = 0;
+		int mPanning = 0; // Integer, as the framework parses it (-10000..10000)
 };
 class ResourceFont : public BaseResource
 {
@@ -58,7 +58,7 @@ class ResourceImage : public BaseResource
 		std::string mAnimationType = "none";
 		int mFrameDelay = -1;
 		int mBeginDelay = -1;
-		int mEndDelay = -1; 
+		int mEndDelay = -1;
 		std::string mPerFrameDelay = ""; //both of em are formatted: 1,2,3,4,5,etc
 		std::string mFrameMap = "";
 };
@@ -133,6 +133,7 @@ public:
 	std::string mFunctionPrefix;
 	std::string mHeaderPath = "\"Resources.h\"";
 	std::string mManagerPath = "\"SexyAppFramework/ResourceManager.h\"";
+	std::string mError; // why the last Import failed
 	void AddGroup(std::string theName);
 	std::shared_ptr<ResourceImage> AddImage(std::string theGroup, std::string theName);
 	std::shared_ptr<ResourceSound> AddSound(std::string theGroup, std::string theName);
@@ -140,7 +141,8 @@ public:
 	std::shared_ptr<DefaultSettings> AddDefaultSettings(std::string theGroup, std::string theName);
 	void DeleteItem(std::string theGroup, std::string theName);
 	void Export(std::string theXMLPath);
-	void Import(std::string theXMLPath);
+	// Returns false and leaves the manifest empty if the file is not a resource manifest.
+	bool Import(std::string theXMLPath);
 	std::shared_ptr<BaseResource> GetResource(std::string theGroup, std::string theName);
 	void RemoveResource(std::string theGroup, std::string theName);
 

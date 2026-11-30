@@ -13,11 +13,16 @@ public:
         SetMinSize(wxSize(200, 200));
         Bind(wxEVT_SIZE, &PreviewImage::OnResize, this);
         Bind(wxEVT_PAINT, &PreviewImage::OnPaint, this);
+        Bind(wxEVT_SYS_COLOUR_CHANGED, [this](wxSysColourChangedEvent& event)
+        {
+            Refresh();
+            event.Skip();
+        });
     }
 
     void SetImage(const wxBitmap& theBitmap)
     {
-        mOriginal = theBitmap; 
+        mOriginal = theBitmap;
         Refresh();
     }
 

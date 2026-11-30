@@ -2,6 +2,8 @@
 
 #include <wx/wx.h>
 #include <wx/treebase.h>
+#include <wx/treectrl.h>
+#include <wx/spinctrl.h>
 #include "ResourceManifest.h"
 #include "PreviewImage.h"
 
@@ -140,6 +142,7 @@ private:
 	void AddFont(wxCommandEvent& event);
 	void AddDefaultSettings(wxCommandEvent& event);
 	void AddGroupImpl(std::string theName);
+	void AddResourceImpl(std::string theName, std::string theGroup, ResourceSubType theType);
 	void AddImageImpl(std::string theName, std::string theGroup);
 	void AddSoundImpl(std::string theName, std::string theGroup);
 	void AddFontImpl(std::string theName, std::string theGroup);
