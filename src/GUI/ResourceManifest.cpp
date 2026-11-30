@@ -1,7 +1,7 @@
 #include "ResourceManifest.h"
 
 #include <tinyxml2.h>
-#include <wx/log.h>
+#include <wx/string.h>
 using namespace tinyxml2;
 
 ResourceManifest::ResourceManifest()
@@ -218,17 +218,20 @@ void ResourceManifest::Export(std::string theXMLPath)
 	aDocument.SaveFile(theXMLPath.c_str());
 }
 
-void ResourceManifest::Import(std::string theXMLPath)
+bool ResourceManifest::Import(std::string theXMLPath)
 {
 	mGroupMap.clear();
 	tinyxml2::XMLDocument aDocument;
-	aDocument.LoadFile(theXMLPath.c_str());
-	XMLElement* aManifestRoot = aDocument.FirstChildElement();
-	const char* aName = aManifestRoot->Name();
-	if (strcmp(aName, "ResourceManifest") != 0)
+	if (aDocument.LoadFile(theXMLPath.c_str()) != XML_SUCCESS)
 	{
-		wxLogError("Resource File doesn't start with <ResourceManifest>");
-		return;
+		mError = aDocument.ErrorStr();
+		return false;
+	}
+	XMLElement* aManifestRoot = aDocument.FirstChildElement();
+	if (aManifestRoot == nullptr || strcmp(aManifestRoot->Name(), "ResourceManifest") != 0)
+	{
+		mError = "Resource File doesn't start with <ResourceManifest>";
+		return false;
 	}
 
 	for (XMLElement* e = aManifestRoot->FirstChildElement("Resources"); e != nullptr; e = e->NextSiblingElement("Resources"))
@@ -343,6 +346,7 @@ void ResourceManifest::Import(std::string theXMLPath)
 			}
 		}
 	}
+	return true;
 }
 
 std::shared_ptr<BaseResource> ResourceManifest::GetResource(std::string theGroup, std::string theName)

@@ -8,7 +8,6 @@
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
-#include <wx/textfile.h>
 
 
 bool HasPrevious(wxTreeCtrl* tree, wxTreeItemId item)
@@ -201,7 +200,8 @@ void ResourceFrame::OnOpenFile(wxCommandEvent& event)
     if (openFileDialog.ShowModal() == wxID_CANCEL)
         return;
 
-    mResourceManifest.Import(openFileDialog.GetPath().ToStdString());
+    if (!mResourceManifest.Import(openFileDialog.GetPath().ToStdString()))
+        wxLogError("%s", mResourceManifest.mError);
     mResourceTree->DeleteAllItems();
     mRoot = mResourceTree->AddRoot("Resource Project");
     mResourceTree->SetItemData(mRoot, new ResourceItemData("ROOT", ResourceType::TYPE_ROOT));
@@ -322,25 +322,12 @@ void ResourceFrame::OnGenerateSourceFile(wxCommandEvent& event)
     if (saveFileDialog.ShowModal() == wxID_CANCEL)
         return;
 
-    std::string aSrcOutput = ResourceSourceGen::GenerateSourceFile(mResourceManifest, mResourceManifest.mHeaderPath, mResourceManifest.mManagerPath);
-    std::string aHeaderOutput = ResourceSourceGen::GenerateHeaderFile(mResourceManifest, saveFileDialog.GetFilename().ToStdString());
-    wxTextFile file;
-    file.Create(saveFileDialog.GetPath() + ".cpp");
-    file.Open(saveFileDialog.GetPath() + ".cpp");
-    file.Clear();
-    file.AddLine(aSrcOutput);
-    file.Write();
-    file.Close();
-    wxLogMessage("Succesfully exported " + saveFileDialog.GetFilename() + ".cpp");
-
-    file.Create(saveFileDialog.GetPath() + ".h");
-    file.Open(saveFileDialog.GetPath() + ".h");
-    file.Clear();
-    file.AddLine(aHeaderOutput);
-    file.Write();
-    file.Close();
-
-    wxLogMessage("Succesfully exported " + saveFileDialog.GetFilename() + ".h");
+    const std::string aBasePath = saveFileDialog.GetPath().ToStdString();
+    if (!ResourceSourceGen::WriteFiles(mResourceManifest, aBasePath))
+    {
+        wxLogError("Can't write %s.cpp and .h", aBasePath);
+        return;
+    }
     wxLogMessage("Succesfully exported source files");
 }
 

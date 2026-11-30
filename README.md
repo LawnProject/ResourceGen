@@ -18,6 +18,13 @@ A: Yes, unless there were changes made to the resource system.
 3. Save in File -> Save
 4. Export Source File (.cpp + .h) in File -> Generate Source
 
+## Command line
+Without arguments the window opens. With arguments the tool runs on CLI mode:
+```sh
+ResourceGen generate <manifest> <output>    # write <output>.cpp and <output>.h
+```
+`--prefix`, `--header` and `--manager` set what the window's fields of the same name do.
+
 ## Building
 Dependencies (wxWidgets, fmt, tinyxml2) come from [vcpkg](https://vcpkg.io).  
 The steps are the same on Windows, Linux and macOS.

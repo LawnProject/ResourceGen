@@ -1,7 +1,11 @@
+#include "CommandLine.h"
 #include "GUI/ResourceApp.h"
 
 int realMain(int argc, char** argv)
 {
+    if (argc > 1)
+        return RunCommandLine(argc, argv);
+
     wxDISABLE_DEBUG_SUPPORT();
     new ResourceApp;
     return wxEntry(argc, argv);

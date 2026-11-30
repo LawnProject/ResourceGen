@@ -1,6 +1,8 @@
 #pragma once
 
 #include "ResourceManifest.h"
+#include <filesystem>
+#include <fstream>
 #include <fmt/format.h>
 
 class ResourceSourceGen
@@ -8,6 +10,17 @@ class ResourceSourceGen
 public:
 	ResourceSourceGen() {}
 	~ResourceSourceGen() {}
+
+	// Writes <base path>.cpp and <base path>.h.
+	static bool WriteFiles(const ResourceManifest& theManifest, const std::string& theBasePath)
+	{
+		const std::string aName = std::filesystem::path(theBasePath).filename().string();
+		std::ofstream aSource(theBasePath + ".cpp", std::ios::binary);
+		aSource << GenerateSourceFile(theManifest, theManifest.mHeaderPath, theManifest.mManagerPath);
+		std::ofstream aHeader(theBasePath + ".h", std::ios::binary);
+		aHeader << GenerateHeaderFile(theManifest, aName);
+		return aSource.flush().good() && aHeader.flush().good();
+	}
 
 	static std::string GenerateSourceFile(const ResourceManifest& theManifest, const std::string& theFilename, const std::string& theManagerPath)
 	{
